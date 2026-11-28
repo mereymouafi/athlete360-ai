@@ -6,14 +6,23 @@ from src.collection.utils import REPORTS, session, write_json
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Athlete360 data collection')
-    parser.add_argument('--collect', action='store_true', help='Run collection')
+    parser = argparse.ArgumentParser(description='Athlete360 data collection, profiling and cleaning')
+    actions = parser.add_mutually_exclusive_group(required=True)
+    actions.add_argument('--collect', action='store_true', help='Run collection')
+    actions.add_argument('--profile', action='store_true', help='Profile local raw data')
+    actions.add_argument('--clean', action='store_true', help='Clean local raw data')
     parser.add_argument('--source', choices=['all', 'cdc', 'who', 'soccermon'], default='all')
     parser.add_argument('--force', action='store_true', help='Refresh cached data')
     args = parser.parse_args()
-    if not args.collect:
-        parser.error('Use --collect to start collection')
+    if not args.collect and args.force:
+        parser.error('--force is only available with --collect')
     logging.basicConfig(level=logging.INFO, format='%(levelname)s | %(message)s')
+    if args.clean:
+        from src.cleaning.runner import run
+        return run(args.source)
+    if args.profile:
+        from src.profiling.runner import run
+        return run(args.source)
     modules = {'soccermon': soccermon_collector, 'cdc': cdc_collector, 'who': who_collector}
     results = []
     with session() as client:
