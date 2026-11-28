@@ -1,0 +1,11 @@
+.git
+.venv
+**/__pycache__
+data
+reports
+notebooks
+athlete360_ml_results
+**/athlete360_ml_results
+.env*
+**/*.joblib
+**/*.pkl

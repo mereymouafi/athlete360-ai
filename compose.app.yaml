@@ -1,0 +1,33 @@
+# Use together with compose.warehouse.yaml, from the same repository root.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+      args:
+        APP_REQUIREMENTS: ${ATHLETE360_APP_REQUIREMENTS:-requirements-app.txt}
+    command: ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      ATHLETE360_DB_HOST: postgres
+      ATHLETE360_DB_PORT: "5432"
+      ATHLETE360_DB_PASSWORD: ${ATHLETE360_DB_PASSWORD:?Set ATHLETE360_DB_PASSWORD}
+    volumes:
+      - ./reports/serving:/app/reports/serving:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    command: ["streamlit", "run", "app/dashboard.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+    environment:
+      ATHLETE360_API_URL: http://api:8000
+    volumes:
+      - ./reports/serving:/app/reports/serving:ro
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      - api
