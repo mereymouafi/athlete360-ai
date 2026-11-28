@@ -1,108 +1,168 @@
-# Athlete360 AI
+# Athlete360 AI — Sports & Health Analytics
 
-**Sports analytics · Data engineering · Predictive machine learning**
+**End-to-end Data Science | Predictive ML | Explainable AI | Interactive dashboard**
 
-An end-to-end data science portfolio project exploring athlete wellness, training load and public-health indicators. It combines reproducible Python pipelines, a PostgreSQL warehouse, statistical analysis and a next-day fatigue prediction experiment. Built as a research prototype for sports performance analytics, not a clinical decision system.
+[![Open Streamlit app](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://athlete360-ai-morocco.streamlit.app/) 
+![Python 3.10](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.7.2-F7931E?logo=scikitlearn&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
+![MLflow](https://img.shields.io/badge/MLflow-Experiment%20tracking-0194E2?logo=mlflow&logoColor=white)
 
-![Python](https://img.shields.io/badge/Python-3.10-blue) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue) ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.7.2-orange) ![Tests](https://img.shields.io/badge/tests-65%20passed-brightgreen)
+**[Launch the hosted Streamlit interface](https://athlete360-ai-morocco.streamlit.app/) · [Source code](https://github.com/mereymouafi/athlete360-ai)**
+
+Athlete360 AI is a research portfolio project that explores athlete wellness, training load and population health, and predicts recorded next-day fatigue using longitudinal football data. It connects reproducible data pipelines, statistical analysis, machine learning, model explainability and interactive visualization.
+
+> **Deployment status:** Streamlit interface deployed on Community Cloud. The full analytics and historical prediction workflow is designed for local FastAPI, PostgreSQL and private model/report files. Cloud access to all backend-dependent pages has not been independently verified. This is not a clinical or injury-risk decision system.
 
 ## Project at a glance
 
-| Data warehouse | Athlete cohort | ML experiment | Quality assurance |
-| --- | --- | --- | --- |
-| 48,331 records across 8 tables | 50 football athletes | 16,992 labelled athlete-days; 113 retained features | 65 automated tests passed locally |
+| Warehouse | Sports cohort | Predictive ML | Quality assurance |
+| :--- | :--- | :--- | :--- |
+| **48,331** records / 8 tables | **50** athletes / 2 teams | **0.373** test MAE / 113 retained features | **65** pipeline tests passed in the local run |
 
-## 1. Predictive analytics — next-day fatigue
+![Local sports analytics dashboard preview](docs/images/dashboard_sports_preview.png)
 
-**Question:** Can wellness and training history available through the end of day *t* predict the recorded fatigue score (1–5) on day *t+1*?
+*Actual screenshot of the local sports analytics interface before the final visual upgrade.*
 
-Random Forest was selected by validation MAE from three fitted regression models and two baselines. On later held-out dates, it achieved **MAE 0.373**, **RMSE 0.534** and **69.13% rounded accuracy**. Against the persistence baseline, MAE improved by 1.76% and RMSE by 20.61%; the gain in MAE is modest and has not been established as statistically reliable.
+## 1. Interactive application
 
-![Test comparison: MAE and RMSE](docs/images/model_comparison.png)
+The Streamlit dashboard has seven sections: project overview, sports analytics, cardiovascular health, WHO trends, fatigue prediction, model evaluation, and optimization & explainability. The local application supports team/date filters, country-level indicator comparisons and historical feature-vector inference. The fatigue replay is not live athlete monitoring.
 
-| Model | Validation MAE | Test MAE | Test RMSE | Test rounded accuracy | Test macro F1 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| **Random Forest** | **0.3431** | **0.3730** | **0.5342** | **69.13%** | 0.3140 |
-| Histogram Gradient Boosting | 0.3506 | — | — | — | — |
-| Persistence baseline | 0.3522 | 0.3797 | 0.6728 | 65.45% | 0.4020 |
-| Ridge | 0.3643 | — | — | — | — |
-| Median baseline | 0.3676 | 0.3828 | 0.6457 | 63.43% | 0.1552 |
+FastAPI exposes analytics and prediction endpoints; PostgreSQL stores the three independent data domains. Docker Compose and a GitHub Actions application-test workflow are included for reproducibility. Full containerized deployment and CI execution are not claimed as verified.
 
-Only the validation winner and predefined baselines were evaluated on the test set. The model's average error is lower, but persistence performs better on macro F1.
+## 2. Data sources and architecture
 
-![Random forest confusion matrix](docs/images/fatigue_confusion_matrix.png)
+| Source | Records | Purpose |
+| :--- | ---: | :--- |
+| [SoccerMon](https://zenodo.org/records/10033832) | 37,025 | Longitudinal football wellness, training load, event and session records |
+| [CDC NHANES 2017–2018](https://wwwn.cdc.gov/nchs/nhanes/search/DataPage.aspx?Cycle=2017-2018) | 9,254 | Cross-sectional cardiovascular and health analytics |
+| [WHO Global Health Observatory](https://www.who.int/data/gho/info/gho-odata-api) | 2,052 | Country-level obesity and physical inactivity trends |
+| **Total** | **48,331** | **Eight PostgreSQL tables** |
 
-**Error analysis:** the model recognizes score 3 well (91.34% recall), but never predicts scores 1 or 5 after rounding. It should not be relied on to detect extreme fatigue. Athlete-weighted test MAE is 0.394. These findings are reported rather than hidden behind aggregate accuracy.
-
-## 2. Exploratory data analysis
-
-### Athlete monitoring — SoccerMon
-
-The dataset contains 36,550 athlete-day slots for 50 players across two teams. Only 16,992 have recorded fatigue scores. Reporting coverage differs between Team A (55.83%) and Team B (35.52%); athlete availability and monitoring periods may contribute to the missingness. Several training variables are highly correlated, while same-day wellness variables show stronger associations with fatigue than recorded training load.
-
-![Fatigue reporting coverage by team](docs/images/fatigue_coverage.png)
-
-![Exploratory wellness and load Spearman correlations](docs/images/sports_correlations.png)
-
-### Cardiovascular health — CDC NHANES
-
-Self-reported coronary heart disease was more common in older groups within the unweighted adult sample. These sample proportions are descriptive and not nationally representative prevalence estimates.
-
-![Self-reported CHD by age group](docs/images/chd_by_age.png)
-
-### Public-health trends — WHO
-
-Compare obesity and physical inactivity across Morocco, Algeria, Tunisia, France, Spain and the United States, preserving original indicator dimensions and uncertainty bounds. In the collected WHO estimates, Moroccan adult obesity rose from 6.02% (1980) to 21.56% (2024), both sexes aged 18+.
-
-![WHO time series, original estimates and Moroccan uncertainty bounds](docs/images/who_health_trends.png)
-
-## 3. Architecture
+These datasets describe different populations and are not joined at individual level. Only SoccerMon is used for fatigue prediction.
 
 ```mermaid
 flowchart TD
-    S[SoccerMon] --> C[Collection and profiling]
-    N[CDC NHANES] --> C
-    W[WHO GHO] --> C
-    C --> Q[Cleaning and validation]
-    Q --> P[Parquet datasets]
-    P --> DB[(PostgreSQL 16: three separate schemas)]
+    S[SoccerMon] --> ETL[Python collection, profiling and cleaning]
+    C[CDC NHANES] --> ETL
+    W[WHO GHO] --> ETL
+    ETL --> P[Validated Parquet datasets]
+    P --> DB[(PostgreSQL - 3 independent schemas)]
     DB --> E[EDA and statistical analysis]
-    DB --> F[SoccerMon feature engineering]
-    F --> M[Chronological train / validation / test]
-    M --> L[scikit-learn training and evaluation]
-    L --> R[Aggregate reports and private model export]
+    DB --> F[SoccerMon temporal feature engineering]
+    F --> T[Chronological train / validation / test]
+    T --> M[ML training and baseline evaluation]
+    M --> O[Optuna and model comparison]
+    O --> X[SHAP and permutation importance]
+    O --> L[MLflow experiment tracking]
+    O --> R[Selected Random Forest]
+    DB --> API[FastAPI analytics and inference]
+    R --> API
+    API --> UI[Streamlit dashboard - local full stack]
+    E --> UI
+    X --> UI
 ```
 
-| Source | Data stored | Purpose |
-| --- | ---: | --- |
-| [SoccerMon](https://zenodo.org/records/10033832) | 37,025 rows across five tables | Longitudinal athlete wellness, load, injury/illness and session records |
-| [CDC NHANES 2017–2018](https://wwwn.cdc.gov/nchs/nhanes/search/DataPage.aspx?Cycle=2017-2018) | 9,254 participants | Cross-sectional health analytics |
-| [WHO Global Health Observatory](https://www.who.int/data/gho/info/gho-odata-api) | 2,052 aggregate records | Country-level obesity and inactivity trends |
+## 3. Exploratory data analysis and statistics
 
-The sources represent different populations; there are no artificial person-level joins across them. Only SoccerMon is used in the trained model.
+### Sports performance — SoccerMon
 
-## 4. Methodology and reproducibility
+36,550 athlete-day slots contain 16,992 recorded fatigue scores (46.5% coverage). Team A has 55.83% reporting coverage and Team B 35.52%. The calendar grid does not establish confirmed active-roster days; missingness may bias comparisons.
 
-- Collection: public data sources, Python requests, source-specific profiling and validation.
-- Warehouse: Docker Compose, PostgreSQL, SQLAlchemy/psycopg, eight physical tables and SQL views.
-- Analysis: Pandas, NumPy, SciPy, Matplotlib, Plotly; Spearman correlation, athlete-cluster bootstrap, exploratory within-athlete regression and educational Wilson/chi-square references. NHANES reference intervals and tests do not account for its complex survey design.
-- Features: current scores, exact-day lags, backward-looking rolling windows, recorded training-load aggregates and missingness indicators. The original precomputed training aggregates are excluded from model inputs. 115 candidate features; 113 retained after training-only constant/all-missing filtering.
-- Leakage safeguards: features use no future dates; labels are never imputed; model preprocessing is fitted on training only; IDs, teams and dates are excluded from model inputs.
+![Fatigue reporting coverage](docs/images/fatigue_coverage.png)
 
-| Split | Labelled rows | Actual target dates |
-| --- | ---: | --- |
-| Training | 9,157 | 2020-01-09 to 2021-03-14 |
+![Sports wellness and load correlations](docs/images/sports_correlations.png)
+
+### Cardiovascular health — CDC NHANES
+
+Self-reported coronary heart disease is more common among older adults within the unweighted sample. These descriptive results are not nationally representative estimates. Wilson intervals and chi-square tests are included as educational references, not survey-design-adjusted inference.
+
+![Self-reported CHD by age](docs/images/chd_by_age.png)
+
+### Global health trends — WHO
+
+Exploration of obesity and inactivity across Morocco, Algeria, Tunisia, Spain, France and the United States, preserving indicator dimensions and published uncertainty bounds.
+
+![WHO health trends](docs/images/who_health_trends.png)
+
+## 4. Predictive machine learning — next-day fatigue
+
+**Task:** Predict the recorded fatigue score (1–5) for calendar day *t+1* from data through the end of day *t*. Candidate features include exact-day lags, rolling wellness summaries, training load and missingness indicators. Actual feature submission times are not verified.
+
+115 candidate features were generated; 113 varying features were retained using the training data only. Model preprocessing is fitted on training data, missing labels are never imputed, and athlete IDs, team and dates are not model inputs.
+
+| Temporal split | Labelled observations | Target dates |
+| :--- | ---: | :--- |
+| Train | 9,157 | 2020-01-09 to 2021-03-14 |
 | Validation | 4,029 | 2021-03-15 to 2021-08-07 |
 | Test | 3,806 | 2021-08-08 to 2021-12-31 |
 
-## 5. Run locally (Windows PowerShell)
+Random Forest was selected by validation MAE from Ridge, Histogram Gradient Boosting, Random Forest and two baselines.
 
-Prerequisites: Python 3.10, Docker Desktop / Compose v2, VS Code Python and Jupyter extensions. From the project root:
+| Model | Test MAE ↓ | Test RMSE ↓ | Rounded accuracy ↑ | Macro F1 ↑ |
+| :--- | ---: | ---: | ---: | ---: |
+| **Random Forest** | **0.3730** | **0.5342** | **69.13%** | 0.3140 |
+| Persistence baseline | 0.3797 | 0.6728 | 65.45% | **0.4020** |
+| Median baseline | 0.3828 | 0.6457 | 63.43% | 0.1552 |
+
+Compared with persistence, Random Forest reduced MAE by 1.76% and RMSE by 20.61%. The MAE improvement is modest and statistical reliability has not been established.
+
+![Test model comparison](docs/images/model_comparison.png)
+
+![Test confusion matrix](docs/images/fatigue_confusion_matrix.png)
+
+**Error analysis:** Score 3 recall is 91.34%, but scores 1 and 5 are never predicted after rounding. Athlete-weighted test MAE is 0.394. The model is not suitable for reliable extreme-fatigue detection.
+
+## 5. Model optimization and experiment tracking
+
+Optuna explored five model families using expanding-window cross-validation, training-only sample weighting and a combined selection objective: **0.75 × MAE + 0.25 × balanced MAE**. Balanced MAE gives equal importance to each observed fatigue score. Six trials per family and three chronological folds per trial were configured. MLflow tracked experiments locally.
+
+| Model | Validation MAE ↓ | Balanced MAE ↓ | Combined objective ↓ | Macro F1 ↑ |
+| :--- | ---: | ---: | ---: | ---: |
+| **Original Random Forest** | 0.3431 | 0.9959 | **0.506278** | 0.3529 |
+| Tuned XGBoost | 0.3689 | **0.9219** | 0.507139 | **0.4110** |
+| Tuned LightGBM | 0.3467 | 0.9904 | 0.507637 | 0.3558 |
+| Tuned ordinal HGB | **0.3403** | 1.0103 | 0.507792 | 0.3453 |
+| Tuned Random Forest | 0.3525 | 0.9761 | 0.508395 | 0.3659 |
+| Tuned CatBoost | 0.3686 | 0.9346 | 0.510076 | 0.3777 |
+| Persistence | 0.3522 | 1.0210 | 0.519406 | 0.3565 |
+| Median | 0.3676 | 1.2000 | 0.575689 | 0.1563 |
+
+![Exploratory optimization comparison](docs/images/optimization_comparison_readme.png)
+
+XGBoost improved validation macro F1 from 0.353 to 0.411 and balanced MAE from 0.996 to 0.922, at the cost of higher overall MAE. The original Random Forest retained the best predefined combined objective and was selected for serving. No new independent test data were evaluated in Phase 9. These comparisons are exploratory.
+
+## 6. Explainable AI
+
+Permutation importance and approximate SHAP analysis identify historical fatigue averages and current training load as prominent predictive inputs.
+
+![Top permutation importance features](docs/images/permutation_importance_readme.png)
+
+![SHAP importance from actual notebook output](docs/images/shap_importance_readme.png)
+
+The SHAP run used eight validation observations and sixteen training background observations. These explanations describe model behavior, not causal effects or clinical recommendations. The small SHAP sample limits the scope of interpretation.
+
+## 7. Technology stack
+
+| Area | Tools |
+| :--- | :--- |
+| Data engineering | Python, Pandas, NumPy, Requests, Parquet, PostgreSQL, SQLAlchemy |
+| Statistics & visualization | SciPy, Matplotlib, Plotly, Spearman correlation, cluster bootstrap |
+| Machine learning | Scikit-learn, Random Forest, Ridge, Histogram Gradient Boosting, XGBoost, LightGBM, CatBoost |
+| Optimization & explainability | Optuna, SHAP, permutation importance, MLflow |
+| Application | FastAPI, Streamlit, Joblib |
+| Engineering & delivery | Pytest, Docker Compose, GitHub Actions, Streamlit Community Cloud |
+
+## 8. Reproduce locally
+
+Prerequisites: Python 3.10, Docker Desktop / Compose v2, internet access for data collection. From the repository root, create and activate your environment (Windows PowerShell):
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-ml.txt
+python -m pip install -r requirements-app.txt
+python -m pip install -r requirements-warehouse.txt
 python -m pytest -q
 python main.py --collect
 python main.py --profile
@@ -115,33 +175,39 @@ python main.py --stats
 python main.py --features
 ```
 
-Use a private local database password; do not commit it. Collection requires internet access and current source availability. Open [the local ML notebook](notebooks/Athlete360_08_Fatigue_ML_local.ipynb) with the `.venv` kernel and execute cells in order. It automatically locates the latest completed feature export and saves evaluation reports and the private model under `reports/ml/`. The notebook verifies file hashes and the chronological split before training.
+Open the local [baseline ML notebook](notebooks/Athlete360_08_Fatigue_ML_local.ipynb) and [optimization notebook](notebooks/Athlete360_09_Model_Optimization.ipynb). Run using the same environment; install the optimization libraries before Phase 9:
 
-## 6. Limitations
+```powershell
+python -m pip install optuna xgboost lightgbm catboost shap mlflow
+```
 
-- This is a retrospective holdout: earlier exploratory analysis used the full date range. It is not independent prospective validation.
-- The same athlete cohort may appear across time splits; performance for new athletes is not established.
-- Missing outcomes are excluded, which can introduce selection bias. Day-level records do not prove actual feature availability times. Training-load zeros are retained as recorded, not assumed to indicate rest.
-- Rare-score recognition is poor. No medical diagnosis, injury-risk prediction, causal inference or production deployment is claimed.
-- Raw/processed data, row-level exports, trained artifacts and secrets are not distributed. Review each source's usage terms before reproducing or publishing outputs. Included plots are aggregate summaries of the observed experiment, with the confusion matrix and model comparison recreated from reported results.
+Follow [application setup](PHASE10_SETUP.md) and [dashboard setup](UI_SETUP.md) to prepare the private model and reports, then start the API and the dashboard in separate terminals:
+
+```powershell
+python -m uvicorn app.api:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
+python -m streamlit run app/dashboard.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Local API documentation: http://127.0.0.1:8000/docs. Local dashboard: http://127.0.0.1:8501. Docker application configuration is provided as an optional alternative. The hosted Streamlit frontend does not automatically host the local database or API.
+
+## 9. Limitations and responsible use
+
+- Retrospective evaluation, with earlier EDA covering the full date range and validation dates reused in optimization. Not independent prospective validation.
+- Athletes can appear across time splits; generalization to unseen athletes is not established.
+- Missing labels and unverified feature availability may bias the results. Recorded training-load zeros are not assumed to indicate rest.
+- Rare fatigue scores are poorly recognized. No medical diagnosis, injury-risk prediction, causal inference or production-grade clinical deployment is claimed.
+- Raw data, processed individual records, model artifacts and credentials remain private. Review dataset terms before redistributing any outputs.
+- The plots are aggregate results; the test and optimization comparison plots and permutation ranking are recreated from recorded metrics, and SHAP and dashboard previews are captured from actual local outputs.
 
 ## References
 
-SoccerMon dataset paper: [Scientific Data, 2024](https://doi.org/10.1038/s41597-024-03386-x). NHANES and WHO data documentation are linked above. Results reflect the locally collected snapshot; upstream estimates may change.
+- SoccerMon: [Scientific Data (2024)](https://doi.org/10.1038/s41597-024-03386-x) · [Dataset](https://zenodo.org/records/10033832)
+- [CDC NHANES 2017–2018](https://wwwn.cdc.gov/nchs/nhanes/search/DataPage.aspx?Cycle=2017-2018)
+- [WHO Global Health Observatory API](https://www.who.int/data/gho/info/gho-odata-api)
 
+---
 
-## Model optimization and explainable AI
-
-Five candidate families were tuned with Optuna using chronological folds and training-only sample weighting. The original Random Forest remained the selected model on the predefined combined validation objective (0.75 MAE + 0.25 balanced MAE). XGBoost improved validation macro F1 (0.353 → 0.411) and balanced MAE (0.996 → 0.922), with higher overall MAE. Rare-score recognition remains weak; no independent improvement is claimed.
-
-![Validation comparison](docs/images/validation_comparison.png)
-
-![Permutation importance](docs/images/feature_importance.png)
-
-![Approximate SHAP importance](docs/images/shap_importance.png)
-
-The SHAP analysis uses eight validation examples and sixteen training background rows; feature importance is exploratory, not causal. Experiments are logged locally with MLflow.
-
-## Interactive local application
-
-FastAPI provides warehouse analytics and historical fatigue inference; Streamlit provides seven pages for project overview, sports analytics, cardiovascular health, WHO trends, fatigue replay, model evaluation and explainability. See [UI setup](UI_SETUP.md) and [application setup](PHASE10_SETUP.md). The application is a research prototype, not a clinical or injury-risk tool.
+**Developed by Meryem OUAFI** · [GitHub](https://github.com/mereymouafi) · [Live Streamlit interface](https://athlete360-ai-morocco.streamlit.app/)
