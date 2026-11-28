@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+data/
+reports/
+athlete360_ml_results/
+.env
+.env.*
+*.bak
+*.joblib
+*.pkl
+*.part

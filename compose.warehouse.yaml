@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: athlete360
+      POSTGRES_USER: athlete360
+      POSTGRES_PASSWORD: ${ATHLETE360_DB_PASSWORD:?Set ATHLETE360_DB_PASSWORD in PowerShell}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - athlete360_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U athlete360 -d athlete360"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  athlete360_pgdata:
